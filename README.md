@@ -7,3 +7,6 @@
 ## Сборка
 
 APK будет собираться автоматически через GitHub Actions.
+
+
+APK workflow: Android SDK is installed from the runner's preconfigured SDK tools.
