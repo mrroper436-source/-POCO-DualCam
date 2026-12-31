@@ -34,6 +34,18 @@ jobs:
           gradle-version: '8.11.1'
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
+      - name: Verify installable APK
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          unzip -Z1 "$APK" | grep -Eq '^classes([0-9]+)?\.dex$'
+          unzip -Z1 "$APK" | grep -qx 'AndroidManifest.xml'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -q "package: name='com.openai.pocodualcam'"
+          SIZE="$(stat -c%s "$APK")"
+          echo "Verified APK: $SIZE bytes"
+          test "$SIZE" -gt 30000
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
